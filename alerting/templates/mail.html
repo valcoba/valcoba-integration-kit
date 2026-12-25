@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="${property.mailLanguage}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#F2F4F6">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F2F4F6"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="width:100%;max-width:600px;font-family:Arial,Helvetica,sans-serif;color:#323754;text-align:left">
+<tr><td bgcolor="#323754" style="padding:20px 28px;border-bottom:4px solid #F39301"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td>${property.mailLogo}</td>
+<td align="right" style="color:#FFFFFF;font-size:14px">Integration Monitoring</td>
+</tr></table></td></tr>
+<tr><td style="padding:28px 28px 16px">
+<p style="margin:0 0 4px;font-size:14px;color:#5F6675">${property.mailLabelTitle}</p>
+<p style="margin:0 0 24px;font-size:24px;line-height:30px;font-weight:bold">${property.mailInterfaceId}</p>
+${property.mailNote}
+<p style="margin:0 0 8px;font-size:14px;font-weight:bold">${property.mailLabelError}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px"><tr><td bgcolor="#F2F4F6" style="padding:14px 16px;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:21px;word-break:break-word">${property.mailErrorText}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;font-size:14px;line-height:20px">
+<tr><td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #E3E6EA;color:#5F6675">${property.mailLabelStage}</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #E3E6EA;word-break:break-word">${property.mailStage}</td></tr>
+<tr><td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #E3E6EA;color:#5F6675">Tenant</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #E3E6EA;word-break:break-word">${property.mailTenant}</td></tr>
+<tr><td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #E3E6EA;color:#5F6675">iFlow</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #E3E6EA;word-break:break-word">${property.mailIFlowId}</td></tr>
+<tr><td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #E3E6EA;color:#5F6675">${property.mailLabelTime}</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #E3E6EA;word-break:break-word">${property.mailTime}</td></tr>
+<tr><td width="120" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #E3E6EA;color:#5F6675">Message-ID</td><td valign="top" style="padding:9px 0;border-bottom:1px solid #E3E6EA;word-break:break-word">${property.mailMessageId}</td></tr>
+</table>
+${property.mailButtons}
+</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #E3E6EA;font-size:12px;line-height:18px;color:#5F6675">
+${property.mailFooter}<br>
+Valcoba Integration Kit, <a href="https://valcoba.com" style="color:#323754">valcoba.com</a>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
