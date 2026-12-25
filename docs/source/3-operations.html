@@ -29,6 +29,7 @@
 <table><thead><tr><th>Symptom</th><th>Cause and solution</th></tr></thead>
 <tr><td>No mail, alerting flow <b>Completed</b></td><td>The error was grouped, or the recipient is wrong. Check the variables and the value mapping, then the spam folder.</td></tr>
 <tr><td>No mail, no message of the alerting flow</td><td>The interface does not call the alerting flow. Check the Exception Subprocess and the address <code>/ALERTING/V1</code>.</td></tr>
+<tr><td><code>501 5.1.5 Recipient address reserved by RFC 2606</code></td><td>An example address is still in use. Enter real addresses in <code>defaultRecipient</code>, <code>mailFrom</code> and the value mapping.</td></tr>
 <tr><td>A mail for every single error</td><td>The state is not stored. In the step <b>Store State</b>, the names must end with <code>Var</code>, the values must not.</td></tr>
 <tr><td><code>unable to resolve class com.sap.gateway…Message</code></td><td>A script for version 1.x runs in a 2.x step. Import <code>com.sap.it.script.v2.api.Message</code> instead.</td></tr>
 <tr><td>Script check reports unsupported class <code>System</code></td><td>Scripts 2.x do not support this class. Use <code>java.time.Instant</code> for the current time.</td></tr>
