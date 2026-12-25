@@ -1,0 +1,40 @@
+<h2>What the package does</h2>
+<p>When an integration flow fails, a central alerting flow sends an email. Repeated errors are grouped, so an outage does not flood the mailbox. SAP Cloud ALM is not required.</p>
+<div class="flow"><div><b>Your interface</b>Error is caught, <code>buildAlert</code> creates the alert</div><div><b>Valcoba Kit Alerting</b>Finds the recipient and decides whether to send a mail now</div><div><b>Mail server</b>Microsoft 365 or any SMTP server</div></div>
+<table><thead><tr><th>Artifact</th><th>Purpose</th></tr></thead>
+<tr><td>Valcoba Kit Scripts</td><td>Script collection for alerting and logging</td></tr>
+<tr><td>Valcoba Kit Alert Recipients</td><td>Value mapping: which interface alerts whom</td></tr>
+<tr><td>Valcoba Kit Alerting</td><td>Central alerting flow, ProcessDirect address <code>/ALERTING/V1</code></td></tr>
+<tr><td>Valcoba Kit Alerting Test</td><td>Raises an error on purpose, for testing only</td></tr></table>
+<h2>Before you start</h2>
+<ul><li>Your tenant must support <b>Scripts 2.x</b> (Groovy 4). The scripts do not run in version 1.x.</li>
+<li>You need a mail server and a sender mailbox. Set them up first, see document 2, <i>Mail Setup</i>.</li>
+<li>Your user must be allowed to import packages, deploy artifacts and manage security material.</li></ul>
+<h2>Installation</h2>
+<h3>1. Import the package</h3><p>Go to <b>Design &gt; Integrations and APIs</b>, choose <b>Import</b> and select the package file.</p>
+<h3 class="pb">2. Maintain the recipients</h3><p>Open <b>Valcoba Kit Alert Recipients</b> and replace the example entries. Each entry maps one interface ID to one or more addresses, separated by commas.</p>
+<table><thead><tr><th>Agency / Identifier</th><th>Value</th><th>Agency / Identifier</th><th>Value</th></tr></thead><tr><td>Alerting / InterfaceId</td><td>IF-0042</td><td>Alerting / Recipient</td><td>team-finance@example.com</td></tr></table>
+<p>Use team mailboxes rather than personal addresses. Interfaces tend to fail when that one person is on holiday.</p>
+<h3>3. Configure the alerting flow</h3><p>Choose <b>Configure</b> on <b>Valcoba Kit Alerting</b>. These three values are the minimum:</p>
+<table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tr><td><code>defaultRecipient</code></td><td>Receives alerts for all interfaces without an entry in the value mapping</td></tr><tr><td><code>mailFrom</code></td><td>Sender address</td></tr><tr><td><code>tenantUrl</code></td><td>Address of your tenant, for the links in the mail</td></tr></table>
+<p>All other parameters have defaults. Document 3, <i>Operations</i>, explains each one.</p>
+<h3>4. Deploy in this order</h3><ol><li>Valcoba Kit Scripts</li><li>Valcoba Kit Alert Recipients</li><li>Valcoba Kit Alerting</li></ol><p>The alerting flow must show the status <b>Started</b>.</p>
+<h2>Test</h2>
+<p>Deploy <b>Valcoba Kit Alerting Test</b>. It starts once after each deployment and raises an error. In monitoring, the test flow must end as <b>Failed</b> and the alerting flow as <b>Completed</b>.</p>
+<p>Before each test, set <code>interfaceId</code> to a new ID under <b>Configure</b>. Otherwise the grouping suppresses the mail.</p>
+<ul class="check"><li>An ID <b>with</b> an entry in the value mapping: the mail goes to that recipient.</li>
+<li>An ID <b>without</b> an entry: the mail goes to the default recipient and says so.</li>
+<li>Set <code>maxPerMail</code> to 3 and trigger the same new ID four times: only errors 1 and 4 send a mail.</li>
+<li>Enter a wrong host name in <code>mailHost</code>: the alerting flow ends as <b>Failed</b>.</li>
+<li>The button in the mail opens the right message.</li></ul>
+<div class="note"><p><b>Afterwards:</b> reset <code>maxPerMail</code> and <code>mailHost</code>, then undeploy the test flow.</p></div>
+<h2 class="pb">Connect your interfaces</h2>
+<p>Add an <b>Exception Subprocess</b> to each integration flow you want to monitor:</p>
+<ol><li><b>Reference</b> the script collection <code>Valcoba Kit Scripts</code> in the integration flow.</li>
+<li><b>Content Modifier</b> with two exchange properties:
+<table><thead><tr><th>Name</th><th>Source Type</th><th>Source Value</th></tr></thead><tr><td><code>alertInterfaceId</code></td><td>Constant</td><td>Your ID, e.g. <code>IF-0042</code></td></tr><tr><td><code>alertIFlowId</code></td><td>Expression</td><td><code>${camelId}</code></td></tr></table></li>
+<li><b>Groovy Script</b> (version 2.x): select <code>buildAlert</code> from the script collection.</li>
+<li><b>Request Reply</b> with a ProcessDirect receiver, address <code>/ALERTING/V1</code>.</li>
+<li><b>Error End</b>.</li></ol>
+<div class="note"><p><b>Do not use a normal End event.</b> The message would show as Completed in monitoring although the interface failed.</p></div>
+<p>For a critical interface, you can set your own limits with the properties <code>alertMaxPerMail</code> and <code>alertResetAfterSeconds</code>.</p>

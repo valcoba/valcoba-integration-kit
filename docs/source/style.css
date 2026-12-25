@@ -1,0 +1,25 @@
+@font-face{font-family:Bebas;src:url(bebas-neue.woff2)}
+*{box-sizing:border-box}
+body{font-family:'Open Sans',Arial,sans-serif;font-size:11pt;line-height:1.5;color:#323754;margin:0;-webkit-print-color-adjust:exact}
+header{background:#323754;color:#fff;padding:26px 30px 24px;border-bottom:6px solid #F39301;margin-bottom:26px}
+header img{height:24px;display:block;margin-bottom:34px}
+header p{margin:0;font-size:11pt}
+h1{font-family:Bebas;font-weight:400;font-size:40pt;line-height:1;margin:0 0 8px;letter-spacing:.5px}
+h2{font-family:Bebas;font-weight:400;font-size:21pt;line-height:1.1;margin:30px 0 8px;break-after:avoid}
+h3{font-size:12pt;margin:18px 0 4px;break-after:avoid}
+p{margin:0 0 10px}ol,ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:10pt;line-height:1.42}
+th{text-align:left;background:#323754;color:#fff;padding:7px 10px;font-weight:600}
+td{padding:7px 10px;border-bottom:1px solid #D5D9E0;vertical-align:top}tr{break-inside:avoid}thead{display:table-header-group}
+code{font-family:Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:.86em;background:#F2F4F6;padding:1px 4px;overflow-wrap:anywhere}
+.note{background:#FEF4E5;border-left:4px solid #F39301;padding:10px 14px;margin:10px 0 16px;break-inside:avoid}.note p:last-child{margin:0}
+.flow{display:flex;align-items:stretch;gap:22px;margin:12px 0 18px;break-inside:avoid;font-size:10pt;line-height:1.35}
+.flow div{flex:1;border:1.5px solid #323754;padding:10px 12px;position:relative}.flow b{display:block;margin-bottom:3px}
+.flow div+div:before{content:'→';position:absolute;left:-20px;top:50%;transform:translateY(-50%);font-size:15pt;color:#F39301;font-weight:700}
+.check{list-style:none;padding-left:0}.check li{padding-left:24px;position:relative}.check li:before{content:'';position:absolute;left:0;top:4px;width:12px;height:12px;border:1.5px solid #323754}
+a{color:#323754}
+td:first-child code.p,.nw{white-space:nowrap}
+p,li{orphans:3;widows:3}
+.pb{break-before:page;margin-top:0}
+.keep{break-inside:avoid}
+.flow{padding-right:2px}

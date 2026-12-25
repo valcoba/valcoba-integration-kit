@@ -1,0 +1,34 @@
+<h2>Which option fits?</h2>
+<table><thead><tr><th>Your mail server</th><th>Option</th></tr></thead><tr><td>Microsoft 365 / Exchange Online</td><td>A. OAuth 2.0 (default of this package)</td></tr><tr><td>Any other SMTP server on the internet</td><td>B. User name and password over TLS</td></tr><tr><td>Mail server in your own network</td><td>C. SAP Cloud Connector</td></tr></table>
+<p>For options B and C you change the mail adapter in <b>Valcoba Kit Alerting</b>. Note these changes, because you have to repeat them after a package update.</p>
+<h2>A. Microsoft 365 with OAuth 2.0</h2>
+<p>Microsoft starts to disable user name and password for SMTP in Exchange Online at the end of January 2027. OAuth keeps working. You need an administrator for Microsoft Entra ID and about half an hour.</p>
+<h3>1. Prepare the sender mailbox</h3>
+<p>Use a separate, licensed mailbox such as <code>alerting@example.com</code>. In the Microsoft 365 admin center, open the user and choose <b>Mail &gt; Manage email apps</b>. <b>Authenticated SMTP</b> must be switched on.</p>
+<h3>2. Register an application</h3>
+<ol><li>In the Microsoft Entra admin center, open <b>App registrations &gt; New registration</b>.</li><li>Enter a name and select accounts in your own directory only (single tenant).</li><li>Note the <b>Application (client) ID</b> and the <b>Directory (tenant) ID</b>.</li></ol>
+<h3>3. Grant permissions</h3>
+<ol><li>Open <b>API permissions &gt; Add a permission &gt; Microsoft Graph &gt; Delegated permissions</b>.</li><li>Add <code>SMTP.Send</code> and <code>offline_access</code>. You can remove <code>User.Read</code>.</li><li>Choose <b>Grant admin consent</b>.</li></ol>
+<h3>4. Start the credential in Cloud Integration</h3>
+<p>Open <b>Monitor &gt; Integrations and APIs &gt; Security Material</b> and choose <b>Create &gt; OAuth2 Authorization Code</b>.</p>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tr><td>Name</td><td><code>Valcoba_Kit_M365</code></td></tr><tr><td>Provider</td><td>Microsoft 365</td></tr>
+<tr><td>Authorization URL</td><td><code>https://login.microsoftonline.com/&lt;tenant ID&gt;/oauth2/v2.0/authorize</code></td></tr>
+<tr><td>Token Service URL</td><td><code>https://login.microsoftonline.com/&lt;tenant ID&gt;/oauth2/v2.0/token</code></td></tr>
+<tr><td>Refresh Token Expiry</td><td>90 days, the maximum for this provider</td></tr><tr><td>Client ID</td><td>Application (client) ID</td></tr><tr><td>Send As</td><td>Body Parameter</td></tr><tr><td>User Name</td><td>Address of the sender mailbox</td></tr>
+<tr><td>Scope</td><td><code>https://outlook.office.com/SMTP.Send offline_access</code></td></tr></table>
+<p>Copy the <b>Redirect URL</b> shown in the dialog and leave the dialog open.</p>
+<h3>5. Add redirect URL and secret in Entra</h3>
+<ol><li>Open <b>Authentication &gt; Add Redirect URI</b>, select <b>Web</b> and paste the URL.</li><li>Open <b>Certificates &amp; secrets &gt; New client secret</b>.</li><li>Copy the <b>Value</b>, not the Secret ID, into the open dialog. It is shown only once.</li><li>Put the expiry date into a shared calendar, with a reminder four weeks earlier.</li></ol>
+<h3>6. Deploy and authorize</h3>
+<ol><li>Deploy the credential.</li><li>Choose <b>Actions &gt; Authorize</b> and sign in <b>with the sender mailbox</b>, not with your own account.</li><li>The page must report that the authorization was successful.</li></ol>
+<div class="note"><p><code>mailFrom</code> in the alerting flow must be the address of the mailbox that you authorized.</p></div>
+<h2 class="pb">B. Other SMTP server</h2>
+<ol><li>Create a <b>User Credentials</b> artifact in Security Material with the SMTP user and password.</li><li>Open <b>Valcoba Kit Alerting</b> in edit mode and select the mail adapter.</li><li>Set the connection as shown below, then save and deploy.</li></ol>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tr><td>Address</td><td><code>{{mailHost}}</code>, e.g. <code>smtp.example.com:587</code></td></tr><tr><td>Proxy Type</td><td>Internet</td></tr><tr><td>Protection</td><td>STARTTLS Mandatory (port 587) or SMTPS (port 465)</td></tr><tr><td>Authentication</td><td>Encrypted or Plain User/Password, depending on the server. Only use them together with TLS.</td></tr><tr><td class="nw">Credential Name</td><td><code>{{mailCredentials}}</code></td></tr></table>
+<h2>C. Mail server in your own network</h2>
+<ol><li>In the <b>SAP Cloud Connector</b>, add a mapping of protocol TCP to your mail server and its port.</li><li>In the mail adapter, set <b>Proxy Type</b> to On-Premise and enter the virtual host and port under <code>mailHost</code>.</li><li>If several Cloud Connectors are connected, enter the <b>Location ID</b>.</li><li>Set <b>Protection</b> to STARTTLS Mandatory. SMTPS is not available with On-Premise.</li><li>Set the authentication as in option B.</li></ol>
+<div class="note"><p>With TLS, the virtual host name should match a name in the certificate of the mail server. Otherwise the connection can fail with “Can't verify identity of server”.</p></div>
+<h2>Check the connection</h2>
+<p>Under <b>Monitor &gt; Integrations and APIs &gt; Connectivity Tests &gt; SMTP</b> you can test host, port and protection without sending an alert. If the certificate is not trusted, add the certificate chain of the mail server to the keystore of the tenant.</p>
+<p>Then send a real alert with the test flow, see document 1.</p>

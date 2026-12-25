@@ -1,0 +1,48 @@
+<h2>Parameters of the alerting flow</h2>
+<p>Change these values under <b>Configure</b>, then deploy the flow again.</p>
+<table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead>
+<tr><td><code class="p">defaultRecipient</code></td><td>example</td><td>Receives alerts for interfaces without an entry in the value mapping</td></tr>
+<tr><td><code class="p">maxPerMail</code></td><td>25</td><td>Number of errors per interface before the next mail</td></tr>
+<tr><td><code class="p">resetAfterSeconds</code></td><td>7200</td><td>After this time, the next error sends a mail again</td></tr>
+<tr><td><code class="p">language</code></td><td>en</td><td>Language of the mail: <code>en</code> or <code>de</code></td></tr>
+<tr><td><code class="p">stage</code></td><td>DEV</td><td>Environment in the subject</td></tr>
+<tr><td><code class="p">timeZone</code></td><td>Europe/Zurich</td><td>Time zone of the timestamp</td></tr>
+<tr><td><code class="p">tenantUrl</code></td><td>empty</td><td>Address of the tenant for the buttons. If empty, there are no buttons.</td></tr>
+<tr><td><code class="p">logoUrl</code></td><td>empty</td><td>Public https address of a PNG or JPG. Outlook does not show SVG.</td></tr>
+<tr><td><code class="p">mailHost</code></td><td>smtp.office365.com:587</td><td>Mail server and port</td></tr>
+<tr><td><code class="p">mailCredentials</code></td><td>Valcoba_Kit_M365</td><td>Name of the credential in Security Material</td></tr>
+<tr><td><code class="p">mailFrom</code></td><td>example</td><td>Sender address</td></tr></table>
+<h2 class="pb">How errors are grouped</h2>
+<p>The first error of an interface sends a mail immediately. After that, a mail follows with every 25th error or with the first error after two hours, whichever comes first. It states how many errors were suppressed in between.</p>
+<p>The state is kept per interface in two variables, visible under <b>Monitor &gt; Integrations and APIs &gt; Variables</b>: <code>alert_&lt;ID&gt;_count</code> and <code>alert_&lt;ID&gt;_lastMail</code>. To reset an interface, delete both. The next error then sends a mail again.</p>
+<h2>Regular tasks</h2>
+<table><thead><tr><th>When</th><th>What</th></tr></thead>
+<tr><td>Monthly</td><td>Trigger a test alert and check that the mail arrives</td></tr>
+<tr><td>Weekly</td><td>Check <b>Valcoba Kit Alerting</b> for failed messages. A failed alert cannot report itself.</td></tr>
+<tr><td>New interface</td><td>Add the interface ID and recipient to the value mapping and deploy it</td></tr>
+<tr><td>4 weeks before the client secret expires</td><td>Renew it, see below</td></tr></table>
+<h3>Renew the client secret (Microsoft 365)</h3>
+<ol><li>Create a new client secret in Entra. The old one stays valid for now.</li><li>Edit the credential in Security Material, enter the new value and deploy.</li><li>Choose <b>Authorize</b> and sign in with the sender mailbox.</li><li>Send a test alert. Delete the old secret only after that.</li></ol>
+<h2>Limits</h2>
+<ul><li>Only errors that call the alerting flow are reported. If an interface does not start at all, there is no mail.</li><li>If two errors of the same interface arrive at exactly the same time, two mails are possible.</li><li>If the mail server is down, no alert is delivered. The alerting flow then shows as Failed.</li></ul>
+<h2 class="pb">Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause and solution</th></tr></thead>
+<tr><td>No mail, alerting flow <b>Completed</b></td><td>The error was grouped, or the recipient is wrong. Check the variables and the value mapping, then the spam folder.</td></tr>
+<tr><td>No mail, no message of the alerting flow</td><td>The interface does not call the alerting flow. Check the Exception Subprocess and the address <code>/ALERTING/V1</code>.</td></tr>
+<tr><td>A mail for every single error</td><td>The state is not stored. In the step <b>Store State</b>, the names must end with <code>Var</code>, the values must not.</td></tr>
+<tr><td><code>unable to resolve class com.sap.gateway…Message</code></td><td>A script for version 1.x runs in a 2.x step. Import <code>com.sap.it.script.v2.api.Message</code> instead.</td></tr>
+<tr><td>Script check reports unsupported class <code>System</code></td><td>Scripts 2.x do not support this class. Use <code>java.time.Instant</code> for the current time.</td></tr>
+<tr><td><code>unable to find valid certification path</code></td><td>The certificate of the mail server is not trusted. Add its chain to the keystore.</td></tr>
+<tr><td><code>535</code> or <code>SendAsDenied</code></td><td>The credential was authorized with another account, or <code>mailFrom</code> differs from it. Authorize again with the sender mailbox.</td></tr>
+<tr><td>Mails stop after months</td><td>The client secret has expired. Renew it.</td></tr>
+<tr><td>Failed interface shows as <b>Completed</b></td><td>The Exception Subprocess ends with a normal End event. Use Error End.</td></tr>
+<tr><td>Fields in the mail are empty</td><td>Script <code>buildMail</code> and the mail body are from different versions. Update both.</td></tr></table>
+<h2 class="pb">Logging script</h2>
+<p><code>vIntegrationTools-Logging</code> attaches payload, headers, properties or errors to the message in monitoring. It is off until you set the property <code>log.EnableLogging</code> in your integration flow.</p>
+<table><thead><tr><th>Value</th><th>Effect</th></tr></thead><tr><td>not set, <code>FALSE</code></td><td>Off</td></tr><tr><td><code>ERROR</code></td><td>Errors only, recommended for production</td></tr><tr><td><code>INFO</code></td><td>Plus responses and sent messages</td></tr><tr><td><code>DEBUG</code></td><td>Plus payload before and after the mapping</td></tr><tr><td><code>TRUE</code></td><td>Everything</td></tr></table>
+<p>Common script functions: <code>logException</code>, <code>logExceptionMessage</code>, <code>payload_logger_before_mapping</code>, <code>payload_logger_after_mapping</code>, <code>payload_sent</code>, <code>payload_response</code>.</p>
+<div class="note keep"><p><b>Data protection:</b> headers and properties that look like credentials are masked. The payload is not. It may contain personal data, so switch logging on deliberately and off again afterwards. Error texts in alert mails may contain personal data too.</p></div>
+<h2>Support and license</h2>
+<p>Questions or ideas: <a href="mailto:sap.services@valcoba.com">sap.services@valcoba.com</a>, <a href="https://valcoba.com">valcoba.com</a>.</p>
+<p>Latest version, scripts and issues: <a href="https://github.com/valcoba/valcoba-integration-kit">github.com/valcoba/valcoba-integration-kit</a></p>
+<p>Copyright 2026 Valcoba AG, licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The package is provided as is, without warranty. Please test it before productive use.</p>
