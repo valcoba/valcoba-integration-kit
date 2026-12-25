@@ -1,0 +1,3 @@
+Alerting|InterfaceId,Alerting|Recipient
+IF-0042,team-finance@example.com
+IF-0043,"team-logistics@example.com,operations@example.com"
