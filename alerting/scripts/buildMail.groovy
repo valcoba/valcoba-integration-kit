@@ -87,14 +87,14 @@ String note(Map t, int suppressed, boolean defaultUsed) {
     if (suppressed > 1)  { lines << String.format(t.many as String, suppressed) }
     if (defaultUsed)     { lines << t.noEntry }
     if (!lines) { return "" }
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px"><tr><td bgcolor="#FEF4E5" style="padding:12px 16px;border-left:4px solid #F39301;font-size:14px;line-height:21px;color:#323754">' + lines.join("<br>") + '</td></tr></table>'
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px"><tr><td bgcolor="#FEF4E5" class="v-note" style="padding:12px 16px;border-left:4px solid #F39301;font-size:14px;line-height:21px;color:#323754">' + lines.join("<br>") + '</td></tr></table>'
 }
 
 String button(String url, String filter, String label, boolean primary) {
     String link = url + "/shell/monitoring/Messages/" + URLEncoder.encode(filter, "UTF-8").replace("+", "%20")
     String color = primary ? "#F39301" : "#FFFFFF"
     String border = primary ? "#F39301" : "#323754"
-    return '<table role="presentation" align="left" cellpadding="0" cellspacing="0" style="margin:0 12px 12px 0"><tr><td bgcolor="' + color + '" style="border:1px solid ' + border + ';border-radius:4px;padding:11px 18px"><a href="' + html(link) + '" style="color:#323754;font-size:14px;font-weight:bold;text-decoration:none">' + label + '</a></td></tr></table>'
+    return '<table role="presentation" align="left" cellpadding="0" cellspacing="0" style="margin:0 12px 12px 0"><tr><td bgcolor="' + color + '" class="' + (primary ? "v-main" : "v-second") + '" style="border:1px solid ' + border + ';border-radius:4px;padding:11px 18px"><a href="' + html(link) + '" style="color:#323754;font-size:14px;font-weight:bold;text-decoration:none">' + label + '</a></td></tr></table>'
 }
 
 String quote(String v) { return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"' }
