@@ -3,7 +3,7 @@
 Small tools for SAP Integration Suite, built from everyday integration projects.
 
 - **Alerting:** reports errors by mail, without SAP Cloud ALM. 25 errors, one mail.
-- **Logging:** makes payload, headers and errors visible in monitoring. One script for all integration flows.
+- **Logging:** makes payload, headers and errors visible in monitoring. One script for all integration flows. It hides the fields you list and switches itself off after the last day you set.
 
 ## Installation
 
